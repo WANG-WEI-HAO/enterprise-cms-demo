@@ -1,0 +1,476 @@
+// Enterprise Visual CMS Sandbox Controller (No login required; localStorage synced with index.html)
+(function () {
+  const R = window.ENT_RENDERER;
+  const T = window.ENT_THEME;
+
+  const TYPE_LABELS = {
+    hero: "企業 Hero 主視覺",
+    bannerSlider: "滿版橫幅輪播",
+    stats: "數據指標列",
+    cards: "核心服務卡片",
+    mediaText: "圖文並茂區塊",
+    steps: "01→04 流程步驟",
+    testimonials: "客戶見證回饋",
+    faq: "常見問答 FAQ",
+    cta: "行動呼籲橫幅",
+    text: "可直接打字文字框",
+    buttons: "按鈕組",
+    divider: "分隔線"
+  };
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function uid(p) { return `${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`; }
+
+  function loadSite() {
+    try {
+      const raw = localStorage.getItem(window.ENT_STORAGE_KEY);
+      if (!raw) return clone(window.ENT_DEFAULT_SITE);
+      const parsed = JSON.parse(raw);
+      return parsed && Array.isArray(parsed.pages) && parsed.pages.length ? parsed : clone(window.ENT_DEFAULT_SITE);
+    } catch {
+      return clone(window.ENT_DEFAULT_SITE);
+    }
+  }
+
+  let site = loadSite();
+  let currentPageId = site.pages[0].id;
+  let selectedSecId = null;
+  let activePanel = "theme"; // theme | insert | pages | props
+  let undoStack = [];
+  let redoStack = [];
+
+  function currentPage() {
+    let p = site.pages.find((x) => x.id === currentPageId);
+    if (!p) { p = site.pages[0]; currentPageId = p.id; }
+    return p;
+  }
+
+  function toast(msg) {
+    const el = document.getElementById("cms-toast");
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.add("hidden"), 2200);
+  }
+
+  function persist(label = "已自動儲存") {
+    try { localStorage.setItem(window.ENT_STORAGE_KEY, JSON.stringify(site)); } catch {}
+    document.getElementById("cms-status").textContent = label;
+  }
+
+  function snapshot() {
+    undoStack.push(clone(site));
+    if (undoStack.length > 30) undoStack.shift();
+    redoStack = [];
+    updateHistBtns();
+  }
+
+  function updateHistBtns() {
+    document.getElementById("btn-undo").disabled = undoStack.length === 0;
+    document.getElementById("btn-redo").disabled = redoStack.length === 0;
+  }
+
+  function createSection(type) {
+    const id = uid("sec");
+    switch (type) {
+      case "text":
+        return { id, type, bg: "white", hidden: false, align: "center", eyebrow: "NEW SECTION", heading: "點一下這段文字，就能直接在畫布上打字", body: "上方會浮出 Google Sites 風格的格式工具列，支援字型、大小、粗斜底線、文字顏色、螢光底色、文字框背景色與超連結。" };
+      case "stats":
+        return { id, type, bg: "soft", hidden: false, eyebrow: "KEY METRICS", heading: "企業關鍵數據", subtitle: "", items: [{ id: uid("st"), value: "50+", label: "合作客戶" }, { id: uid("st"), value: "99%", label: "專案準時率" }, { id: uid("st"), value: "10+", label: "年經驗" }, { id: uid("st"), value: "24h", label: "技術支援" }] };
+      case "bannerSlider":
+        return { id, type, bg: "white", hidden: false, mode: "slide", fullBleed: true, height: 340, autoplay: true, interval: 4.5, transition: 0.6, pauseOnHover: true, showArrows: true, showDots: true, items: [{ id: uid("sl"), tone: "accent", eyebrow: "HIGHLIGHT 01", title: "滿版橫幅輪播標題一", subtitle: "支援單張滑動、淡入淡出與連續跑馬燈三種模式。", buttonLabel: "了解更多", url: "#page:services" }, { id: uid("sl"), tone: "secondary", eyebrow: "HIGHLIGHT 02", title: "滿版橫幅輪播標題二", subtitle: "背景色會隨著您選擇的企業主題自動同步！", buttonLabel: "立即聯繫", url: "#page:contact" }] };
+      case "steps":
+        return { id, type, bg: "white", hidden: false, eyebrow: "PROCESS", heading: "四步驟啟動合作", items: [{ id: uid("sp"), num: "01", title: "需求訪談", desc: "確認目標與範圍" }, { id: uid("sp"), num: "02", title: "提案報價", desc: "規劃架構與時程" }, { id: uid("sp"), num: "03", title: "開發測試", desc: "預覽微調細節" }, { id: uid("sp"), num: "04", title: "交付上線", desc: "操作教學與維護" }] };
+      case "testimonials":
+        return { id, type, bg: "soft", hidden: false, eyebrow: "TESTIMONIALS", heading: "客戶好評回饋", items: [{ id: uid("tm"), quote: "視覺很有企業質感，配色切換起來也非常直覺。", author: "王經理", role: "營運部" }, { id: uid("tm"), quote: "自己點一下文字框就能改公告，節省很多溝通時間。", author: "李總監", role: "行銷部" }, { id: uid("tm"), quote: "數據分析把裝置和人次分開顯示，報告非常實用。", author: "陳主任", role: "專案組" }] };
+      case "cards":
+        return { id, type, bg: "white", hidden: false, eyebrow: "FEATURES", heading: "特色服務模組", columns: 3, items: [{ id: uid("cd"), icon: "layers", badge: "特色", title: "模組一", body: "可自由修改文字、圖示與連結。", url: "#page:services", linkText: "查看" }, { id: uid("cd"), icon: "palette", badge: "特色", title: "模組二", body: "整站配色即時連動。", url: "#page:services", linkText: "查看" }, { id: uid("cd"), icon: "chart", badge: "特色", title: "模組三", body: "內建隱私友善網站分析。", url: "#page:services", linkText: "查看" }] };
+      case "mediaText":
+        return { id, type, bg: "warm", hidden: false, layout: "image-right", tone: "accent", eyebrow: "SPOTLIGHT", heading: "圖文並茂品牌故事", body: "點擊右側屬性面板可切換左圖右文或右圖左文。", buttonLabel: "進一步了解", buttonUrl: "#page:about" };
+      case "faq":
+        return { id, type, bg: "soft", hidden: false, eyebrow: "FAQ", heading: "常見問答", items: [{ id: uid("fq"), q: "可以自由更換網站配色嗎？", a: "可以！左側「主題」分頁提供 6 套企業配色與自由色盤。" }] };
+      case "cta":
+        return { id, type, bg: "white", hidden: false, eyebrow: "GET STARTED", title: "打造您的企業級官方網站", subtitle: "聯繫我們取得客製化提案與免費 Demo 演示。", primaryLabel: "預約諮詢", primaryUrl: "#page:contact", secondaryLabel: "返回前台", secondaryUrl: "index.html" };
+      case "buttons":
+        return { id, type, bg: "white", hidden: false, align: "center", items: [{ id: uid("btn"), label: "主要按鈕", url: "#page:contact", style: "primary" }, { id: uid("btn"), label: "次要按鈕", url: "index.html", style: "outline" }] };
+      case "hero":
+        return { id, type, bg: "white", hidden: false, eyebrow: "ENTERPRISE SOLUTION", title: "打造專業且可自主維護的品牌網站", subtitle: "從視覺設計到視覺化 CMS 與數據分析，一站完成。", primaryLabel: "開始了解", primaryUrl: "#page:services", secondaryLabel: "聯絡我們", secondaryUrl: "#page:contact", pills: ["自由配色", "直接打字編輯"] };
+      default:
+        return { id, type: "divider", bg: "white", hidden: false };
+    }
+  }
+
+  function renderAll() {
+    T.applyTheme(site.theme);
+    document.getElementById("cms-site-name").value = site.siteName;
+    renderCanvas();
+    renderSidebar();
+    updateHistBtns();
+  }
+
+  function renderCanvas() {
+    const page = currentPage();
+    document.getElementById("mock-brand").textContent = site.siteName;
+    document.getElementById("mock-nav").innerHTML = site.pages
+      .map((p) => `<button type="button" class="${p.id === page.id ? "active" : ""}" data-pid="${R.esc(p.id)}">${R.esc(p.title)}</button>`)
+      .join("");
+    document.querySelectorAll("#mock-nav button").forEach((b) => {
+      b.onclick = () => {
+        window.ENT_RICH?.deactivate();
+        currentPageId = b.dataset.pid;
+        selectedSecId = null;
+        renderAll();
+      };
+    });
+
+    const listEl = document.getElementById("cms-sections");
+    listEl.innerHTML = (page.sections || [])
+      .map((sec, idx) => `
+        <div class="cms-sec-wrap${sec.id === selectedSecId ? " selected" : ""}${sec.hidden ? " is-hidden" : ""}" data-sec-id="${R.esc(sec.id)}" data-idx="${idx}">
+          <div class="cms-sec-toolbar">
+            <span>${R.esc(TYPE_LABELS[sec.type] || sec.type)}</span>
+            <button type="button" class="cms-tb-btn" data-act="up">↑</button>
+            <button type="button" class="cms-tb-btn" data-act="down">↓</button>
+            <button type="button" class="cms-tb-btn" data-act="dup">複製</button>
+            <button type="button" class="cms-tb-btn" data-act="eye">${sec.hidden ? "顯示" : "隱藏"}</button>
+            <button type="button" class="cms-tb-btn danger" data-act="del">刪</button>
+          </div>
+          ${R.renderSectionHtml(sec, true)}
+        </div>`)
+      .join("");
+
+    listEl.querySelectorAll(".cms-sec-wrap").forEach((wrap) => {
+      const id = wrap.dataset.secId;
+      const idx = Number(wrap.dataset.idx);
+      wrap.onclick = (e) => {
+        if (e.target.closest(".cms-sec-toolbar") || e.target.closest(".ent-bs-ctrl") || e.target.closest("[data-rich-editable='1']")) return;
+        selectedSecId = id;
+        activePanel = "props";
+        renderAll();
+      };
+      wrap.querySelectorAll("[data-act]").forEach((btn) => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          handleSecAction(btn.dataset.act, id);
+        };
+      });
+    });
+
+    R.bindInteractive(listEl);
+    window.ENT_RICH?.bind(listEl, page, {
+      onHistory: snapshot,
+      onMutate: () => persist("已自動儲存"),
+      onAction: handleSecAction
+    });
+  }
+
+  function handleSecAction(act, secId) {
+    const secs = currentPage().sections;
+    const idx = secs.findIndex((s) => s.id === secId);
+    if (idx < 0) return;
+    snapshot();
+    if (act === "up" && idx > 0) [secs[idx - 1], secs[idx]] = [secs[idx], secs[idx - 1]];
+    else if (act === "down" && idx < secs.length - 1) [secs[idx + 1], secs[idx]] = [secs[idx], secs[idx + 1]];
+    else if (act === "dup") { const c = clone(secs[idx]); c.id = uid("sec"); secs.splice(idx + 1, 0, c); selectedSecId = c.id; }
+    else if (act === "eye") secs[idx].hidden = !secs[idx].hidden;
+    else if (act === "del") { secs.splice(idx, 1); if (selectedSecId === secId) selectedSecId = null; }
+    persist();
+    renderAll();
+  }
+
+  function renderSidebar() {
+    document.querySelectorAll(".cms-tab").forEach((t) => t.classList.toggle("active", t.dataset.panel === activePanel));
+    const body = document.getElementById("cms-side-body");
+    if (activePanel === "theme") renderThemePanel(body);
+    else if (activePanel === "insert") renderInsertPanel(body);
+    else if (activePanel === "pages") renderPagesPanel(body);
+    else renderPropsPanel(body);
+  }
+
+  function renderThemePanel(body) {
+    const curId = site.theme?.id || "indigo";
+    const resolved = T.resolveTheme(site.theme);
+    const customMode = curId.startsWith("custom:") ? (curId.split(":")[2] || "analogous") : "analogous";
+    body.innerHTML = `
+      <p class="cms-hint">自由選擇任一企業配色，整站按鈕、標籤、圖表與橫幅視覺都會<strong>即時連動更新</strong>。</p>
+      <div class="cms-theme-grid">
+        ${Object.entries(T.PRESETS)
+          .map(([id, p]) => `
+            <button type="button" class="cms-theme-card${curId === id ? " active" : ""}" data-preset="${id}">
+              <div class="cms-theme-swatches"><i style="background:${p.accent}"></i><i style="background:${p.secondary}"></i><i style="background:${p.dark}"></i></div>
+              <strong>${p.name}</strong>
+            </button>`)
+          .join("")}
+      </div>
+      <div class="cms-field">
+        <label>自由選色（任意品牌主色）</label>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input type="color" id="t-color" value="${resolved.accent}" style="width:44px;height:36px;border:1px solid #cbd5e1;border-radius:8px;padding:2px;cursor:pointer" />
+          <input type="text" id="t-hex" class="cms-input" value="${resolved.accent}" maxlength="7" />
+        </div>
+      </div>
+      <div class="cms-field">
+        <label>諧和配色演算法</label>
+        <select id="t-harmony" class="cms-select">
+          <option value="analogous"${customMode === "analogous" ? " selected" : ""}>類比色（穩重調和）</option>
+          <option value="monochromatic"${customMode === "monochromatic" ? " selected" : ""}>單色階（極簡一致）</option>
+          <option value="complementary"${customMode === "complementary" ? " selected" : ""}>互補色（鮮明對比）</option>
+          <option value="triadic"${customMode === "triadic" ? " selected" : ""}>三分色（活潑層次）</option>
+        </select>
+      </div>
+      <div class="cms-field">
+        <label>標題字型風格</label>
+        <select id="t-font" class="cms-select">
+          <option value="sans"${site.theme?.font !== "serif" ? " selected" : ""}>現代無襯線（商務科技）</option>
+          <option value="serif"${site.theme?.font === "serif" ? " selected" : ""}>典雅襯線（顧問人文）</option>
+        </select>
+      </div>
+      <div class="cms-field">
+        <label>元件圓角風格</label>
+        <select id="t-radius" class="cms-select">
+          <option value="sharp"${site.theme?.radius === "sharp" ? " selected" : ""}>俐落方正</option>
+          <option value="md"${(site.theme?.radius || "md") === "md" ? " selected" : ""}>企業標準（推薦）</option>
+          <option value="soft"${site.theme?.radius === "soft" ? " selected" : ""}>柔和圓角</option>
+        </select>
+      </div>
+      <div class="cms-field">
+        <label>頂部公告文字</label>
+        <input type="text" id="t-notice" class="cms-input" value="${R.esc(site.notice?.text || "")}" />
+      </div>
+    `;
+    body.querySelectorAll("[data-preset]").forEach((btn) => {
+      btn.onclick = () => {
+        snapshot();
+        site.theme = { ...(site.theme || {}), id: btn.dataset.preset };
+        persist(); renderAll();
+      };
+    });
+    const applyCustom = (hex) => {
+      if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return;
+      site.theme = { ...(site.theme || {}), id: `custom:${hex}:${document.getElementById("t-harmony").value}` };
+      T.applyTheme(site.theme);
+      persist();
+    };
+    document.getElementById("t-color").oninput = (e) => {
+      document.getElementById("t-hex").value = e.target.value;
+      applyCustom(e.target.value);
+    };
+    document.getElementById("t-hex").oninput = (e) => applyCustom(e.target.value.trim());
+    document.getElementById("t-harmony").onchange = () => applyCustom(document.getElementById("t-color").value);
+    document.getElementById("t-font").onchange = (e) => { site.theme.font = e.target.value; persist(); renderAll(); };
+    document.getElementById("t-radius").onchange = (e) => { site.theme.radius = e.target.value; persist(); renderAll(); };
+    document.getElementById("t-notice").oninput = (e) => { site.notice = { enabled: Boolean(e.target.value.trim()), text: e.target.value }; persist(); };
+  }
+
+  function renderInsertPanel(body) {
+    const items = [
+      ["text", "文字框", "點選直接打字"],
+      ["bannerSlider", "橫幅輪播", "滑動/淡入/滾動"],
+      ["stats", "數據指標列", "企業信任數字"],
+      ["cards", "服務卡片", "SVG圖示卡片"],
+      ["mediaText", "圖文並茂", "左右排版對調"],
+      ["steps", "流程步驟", "01→04 步驟卡"],
+      ["testimonials", "客戶見證", "回饋引述卡片"],
+      ["faq", "常見問答", "摺疊手風琴"],
+      ["cta", "行動呼籲", "強調轉換橫幅"],
+      ["hero", "Hero主視覺", "首頁大標題區"],
+      ["buttons", "按鈕組", "主次CTA並排"],
+      ["divider", "分隔線", "節奏區隔"]
+    ];
+    body.innerHTML = `
+      <p class="cms-hint">點擊任一企業元件即可加入目前頁面底部，並立即同步至前台。</p>
+      <div class="cms-insert-grid">
+        ${items.map(([type, name, sub]) => `<button type="button" class="cms-tile" data-add="${type}"><strong>${name}</strong><span>${sub}</span></button>`).join("")}
+      </div>
+    `;
+    body.querySelectorAll("[data-add]").forEach((btn) => {
+      btn.onclick = () => {
+        snapshot();
+        const sec = createSection(btn.dataset.add);
+        currentPage().sections.push(sec);
+        selectedSecId = sec.id;
+        activePanel = "props";
+        persist(); renderAll();
+        toast(`已新增「${TYPE_LABELS[sec.type]}」`);
+      };
+    });
+  }
+
+  function renderPagesPanel(body) {
+    body.innerHTML = `
+      <p class="cms-hint">點選頁面即可切換編輯畫布。</p>
+      ${site.pages.map((p) => `
+        <div class="cms-page-row${p.id === currentPageId ? " active" : ""}" data-sel-p="${R.esc(p.id)}">
+          <div><strong>${R.esc(p.title)}</strong> <small style="color:#64748b">#page:${R.esc(p.slug)}</small></div>
+          <small style="color:#64748b">${(p.sections || []).length} 區塊</small>
+        </div>`).join("")}
+      <button type="button" id="btn-add-page" class="cms-btn cms-btn-primary" style="width:100%;margin-top:8px">＋ 新增頁面</button>
+    `;
+    body.querySelectorAll("[data-sel-p]").forEach((row) => {
+      row.onclick = () => { currentPageId = row.dataset.selP; selectedSecId = null; renderAll(); };
+    });
+    document.getElementById("btn-add-page").onclick = () => {
+      const title = window.prompt("輸入新頁面名稱：", "成功案例");
+      if (!title || !title.trim()) return;
+      snapshot();
+      const slug = `page-${Date.now().toString(36).slice(-4)}`;
+      const p = { id: uid("page"), title: title.trim(), slug, showInNav: true, sections: [createSection("text")] };
+      site.pages.push(p);
+      currentPageId = p.id;
+      persist(); renderAll();
+    };
+  }
+
+  function renderPropsPanel(body) {
+    const sec = currentPage().sections.find((s) => s.id === selectedSecId);
+    if (!sec) {
+      body.innerHTML = `<p class="cms-hint">請先點擊左側畫布中的任一區塊（或直接點文字框打字），即可在這裡調整背景色與屬性。</p>`;
+      return;
+    }
+    const bgPresets = [["white", "#ffffff", "白"], ["soft", "#f1f3f6", "灰"], ["warm", "#faf7f2", "暖"], ["accent", T.resolveTheme(site.theme).accent, "主色"]];
+    let html = `
+      <strong style="display:block;margin-bottom:10px;font-size:0.9rem">區塊：${R.esc(TYPE_LABELS[sec.type] || sec.type)}</strong>
+      <div class="cms-field">
+        <label>區塊背景色</label>
+        <div class="cms-bg-dots">
+          ${bgPresets.map(([id, hex, lbl]) => `<button type="button" class="cms-bg-dot${sec.bg === id ? " active" : ""}" data-bg="${id}" title="${lbl}" style="background:${hex}"></button>`).join("")}
+          <input type="color" id="p-bg-custom" value="${/^#[0-9a-fA-F]{6}$/.test(sec.bg || "") ? sec.bg : "#ffffff"}" title="自訂區塊背景色" style="width:28px;height:28px;border:1px solid #cbd5e1;border-radius:999px;padding:0;cursor:pointer" />
+        </div>
+      </div>
+    `;
+    if (sec.type === "text") {
+      html += `<p class="cms-hint">可直接點選畫布上的文字框打字，上方會浮出格式工具列（字型、大小、粗斜底線、文字色、螢光底色、文字框背景色）。</p>`;
+    }
+    if (sec.eyebrow !== undefined) html += `<div class="cms-field"><label>英文眉標 Eyebrow</label><input id="p-eyebrow" class="cms-input" value="${R.esc(sec.eyebrow)}" /></div>`;
+    if (sec.heading !== undefined) html += `<div class="cms-field"><label>區塊標題</label><input id="p-heading" class="cms-input" value="${R.esc(sec.heading)}" /></div>`;
+    if (sec.title !== undefined) html += `<div class="cms-field"><label>主標題</label><textarea id="p-title" class="cms-textarea" style="min-height:60px">${R.esc(sec.title)}</textarea></div>`;
+    if (sec.subtitle !== undefined) html += `<div class="cms-field"><label>副標題</label><textarea id="p-sub" class="cms-textarea">${R.esc(sec.subtitle)}</textarea></div>`;
+    if (sec.body !== undefined && !sec.richHtml) html += `<div class="cms-field"><label>內文</label><textarea id="p-body" class="cms-textarea">${R.esc(sec.body)}</textarea></div>`;
+    if (sec.type === "bannerSlider") {
+      html += `
+        <div class="cms-field"><label>輪播模式</label>
+          <select id="p-bs-mode" class="cms-select">
+            <option value="slide"${(sec.mode || "slide") === "slide" ? " selected" : ""}>單張橫向滑動</option>
+            <option value="fade"${sec.mode === "fade" ? " selected" : ""}>一張一張淡入淡出</option>
+            <option value="marquee"${sec.mode === "marquee" ? " selected" : ""}>連續橫向滾動（跑馬燈）</option>
+          </select>
+        </div>
+        <div class="cms-field"><label>高度（px）</label><input id="p-bs-h" type="number" min="180" max="680" class="cms-input" value="${Number(sec.height) || 360}" /></div>
+        <div class="cms-field"><label>停留秒數（播放速度）</label><input id="p-bs-int" type="number" min="2" max="15" step="0.5" class="cms-input" value="${Number(sec.interval) || 4.5}" /></div>
+      `;
+    }
+    if (sec.type === "mediaText") {
+      html += `<div class="cms-field"><label>圖文位置</label><select id="p-layout" class="cms-select"><option value="image-right"${sec.layout !== "image-left" ? " selected" : ""}>左文右圖</option><option value="image-left"${sec.layout === "image-left" ? " selected" : ""}>左圖右文</option></select></div>`;
+    }
+
+    body.innerHTML = html;
+    body.querySelectorAll("[data-bg]").forEach((b) => {
+      b.onclick = () => { snapshot(); sec.bg = b.dataset.bg; persist(); renderAll(); };
+    });
+    document.getElementById("p-bg-custom").oninput = (e) => { sec.bg = e.target.value; persist(); renderCanvas(); };
+    const bind = (id, key, evt = "oninput") => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el[evt] = () => { sec[key] = el.value; persist(); renderCanvas(); };
+    };
+    bind("p-eyebrow", "eyebrow");
+    bind("p-heading", "heading");
+    bind("p-title", "title");
+    bind("p-sub", "subtitle");
+    bind("p-body", "body");
+    bind("p-bs-mode", "mode", "onchange");
+    bind("p-bs-h", "height");
+    bind("p-bs-int", "interval");
+    bind("p-layout", "layout", "onchange");
+  }
+
+  // Analytics Modal
+  function openAnalytics() {
+    const ov = document.getElementById("an-overlay");
+    ov.classList.remove("hidden");
+    const snap = window.ENT_ANALYTICS.getSnapshot();
+    const keys = snap.dateKeys;
+    const tk = keys[keys.length - 1];
+    const devSet = new Set(snap.activeRows.map((r) => r.deviceId || r.id));
+    const today = snap.daily[tk] || { views: 0, devices: 0 };
+    const weekV = keys.reduce((s, k) => s + (snap.daily[k]?.views || 0), 0);
+    const weekD = keys.reduce((s, k) => s + (snap.daily[k]?.devices || 0), 0);
+
+    document.getElementById("an-live-dev").textContent = String(Math.max(1, devSet.size));
+    document.getElementById("an-live-tab").textContent = `${Math.max(1, snap.activeRows.length)} 個開啟分頁`;
+    document.getElementById("an-today-dev").textContent = today.devices.toLocaleString();
+    document.getElementById("an-today-view").textContent = `瀏覽人次 ${today.views.toLocaleString()}`;
+    document.getElementById("an-week-dev").textContent = weekD.toLocaleString();
+    document.getElementById("an-week-view").textContent = `瀏覽人次 ${weekV.toLocaleString()}`;
+    document.getElementById("an-total-dev").textContent = snap.totalDevices.toLocaleString();
+    document.getElementById("an-total-view").textContent = `總瀏覽人次 ${snap.totalViews.toLocaleString()}`;
+
+    const maxVal = Math.max(1, ...keys.map((k) => Math.max(snap.daily[k]?.views || 0, snap.daily[k]?.devices || 0)));
+    document.getElementById("an-chart").innerHTML = keys.map((k) => {
+      const e = snap.daily[k] || { views: 0, devices: 0 };
+      const dp = Math.max(6, Math.round((e.devices / maxVal) * 100));
+      const vp = Math.max(6, Math.round((e.views / maxVal) * 100));
+      return `<div class="an-bar-col"><span class="an-bar-val">${e.devices}/${e.views}</span><div class="an-bar-pair"><div class="an-bar-track"><div class="an-bar-fill is-dev" style="height:${dp}%"></div></div><div class="an-bar-track"><div class="an-bar-fill is-view" style="height:${vp}%"></div></div></div><span class="an-bar-lbl">${k === tk ? "今日" : k.slice(5).replace("-", "/")}</span></div>`;
+    }).join("");
+
+    const entries = Object.entries(snap.pages || {}).sort((a, b) => b[1] - a[1]);
+    const maxP = Math.max(1, entries[0]?.[1] || 1);
+    const labelOf = (slug) => site.pages.find((p) => p.slug === slug)?.title || slug;
+    document.getElementById("an-pages").innerHTML = entries.map(([slug, cnt], i) => `
+      <div class="an-page-row">
+        <span class="an-page-rank">${i + 1}</span>
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between;font-size:0.84rem"><strong>${R.esc(labelOf(slug))}</strong><span>${cnt.toLocaleString()} 人次</span></div>
+          <div class="an-page-bar"><div class="an-page-bar-fill" style="width:${Math.round((cnt / maxP) * 100)}%"></div></div>
+        </div>
+      </div>`).join("");
+  }
+
+  // Global bindings
+  document.getElementById("cms-site-name").oninput = (e) => { site.siteName = e.target.value; persist(); document.getElementById("mock-brand").textContent = site.siteName; };
+  document.querySelectorAll(".cms-tab").forEach((t) => {
+    t.onclick = () => { activePanel = t.dataset.panel; renderSidebar(); };
+  });
+  document.querySelectorAll(".cms-vp-btn").forEach((b) => {
+    b.onclick = () => {
+      document.querySelectorAll(".cms-vp-btn").forEach((x) => x.classList.remove("active"));
+      b.classList.add("active");
+      const cv = document.getElementById("cms-canvas");
+      cv.className = `cms-canvas vp-${b.dataset.vp}`;
+    };
+  });
+  document.getElementById("btn-undo").onclick = () => {
+    if (!undoStack.length) return;
+    redoStack.push(clone(site));
+    site = undoStack.pop();
+    persist(); renderAll();
+  };
+  document.getElementById("btn-redo").onclick = () => {
+    if (!redoStack.length) return;
+    undoStack.push(clone(site));
+    site = redoStack.pop();
+    persist(); renderAll();
+  };
+  document.getElementById("btn-analytics").onclick = openAnalytics;
+  document.getElementById("an-close").onclick = () => document.getElementById("an-overlay").classList.add("hidden");
+  document.getElementById("an-overlay").onclick = (e) => { if (e.target.id === "an-overlay") e.target.classList.add("hidden"); };
+  document.getElementById("btn-reset").onclick = () => {
+    if (!window.confirm("確定要重置為預設企業 Demo 內容與配色嗎？")) return;
+    snapshot();
+    site = clone(window.ENT_DEFAULT_SITE);
+    currentPageId = site.pages[0].id;
+    selectedSecId = null;
+    persist("已重置為預設"); renderAll();
+    toast("已重置為預設 Demo");
+  };
+  document.getElementById("btn-export").onclick = () => {
+    const blob = new Blob([JSON.stringify(site, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "enterprise-demo-site.json";
+    a.click();
+    toast("已下載 JSON 備份");
+  };
+
+  renderAll();
+})();

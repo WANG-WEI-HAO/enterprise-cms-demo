@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>晨曜數位顧問｜企業官網與視覺化 CMS 互動 Demo</title>
+    <meta name="description" content="企業級官網與視覺化 CMS 互動式 Demo：自由切換品牌配色、畫布直接點選打字、橫幅輪播與不重複裝置數據分析。" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&family=Noto+Serif+TC:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/site.css" />
+  </head>
+  <body>
+    <div id="ent-notice" class="ent-notice hidden">
+      <strong>DEMO</strong><span id="ent-notice-text"></span>
+    </div>
+
+    <header class="ent-header">
+      <div class="ent-header-inner">
+        <a href="#page:home" class="ent-brand">
+          <span id="ent-brand-mark" class="ent-brand-mark">晨</span>
+          <span class="ent-brand-text">
+            <strong id="ent-brand-name">晨曜數位顧問</strong>
+            <small id="ent-brand-tag">LUMEN STUDIO</small>
+          </span>
+        </a>
+
+        <nav id="ent-nav" class="ent-nav" aria-label="主導覽"></nav>
+
+        <div class="ent-header-actions">
+          <a href="cms.html" class="ent-btn ent-btn-primary ent-btn-sm">進入 CMS 後台 ↗</a>
+          <button type="button" id="ent-menu-btn" class="ent-menu-btn" aria-label="開啟選單">☰</button>
+        </div>
+      </div>
+    </header>
+
+    <div id="ent-drawer-backdrop" class="ent-drawer-backdrop hidden"></div>
+    <aside id="ent-drawer" class="ent-drawer hidden" aria-label="手機導覽選單">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <strong>網站選單</strong>
+        <button type="button" id="ent-drawer-close" class="ent-btn ent-btn-outline ent-btn-sm">關閉</button>
+      </div>
+      <div id="ent-drawer-nav" style="display:flex;flex-direction:column;gap:4px"></div>
+      <hr class="ent-divider" style="margin:12px 0" />
+      <a href="cms.html" class="ent-btn ent-btn-primary ent-btn-sm">進入 CMS 後台試用 ↗</a>
+    </aside>
+
+    <main id="ent-main"></main>
+
+    <footer class="ent-footer">
+      <div class="ent-footer-inner">
+        <div>
+          <h4 id="ft-name">晨曜數位顧問</h4>
+          <p id="ft-tagline"></p>
+        </div>
+        <div>
+          <h4>聯絡資訊</h4>
+          <ul>
+            <li id="ft-address"></li>
+            <li id="ft-phone"></li>
+            <li id="ft-email"></li>
+          </ul>
+        </div>
+        <div>
+          <h4>快速導覽</h4>
+          <ul id="ft-links"></ul>
+        </div>
+      </div>
+      <div class="ent-footer-bottom">
+        <span id="ft-copy"></span>
+        <span><a href="cms.html">開啟視覺化 CMS 後台沙盒 →</a></span>
+      </div>
+    </footer>
+
+    <!-- Floating Live Theme Customizer -->
+    <button type="button" id="demo-theme-fab" class="demo-theme-fab" title="即時切換整站配色">
+      <span class="demo-theme-dot"></span>
+      <span>切換配色</span>
+    </button>
+    <div id="demo-theme-pop" class="demo-theme-pop hidden" role="dialog" aria-label="即時主題配色">
+      <h4>選擇企業配色主題</h4>
+      <div id="demo-swatches" class="demo-swatches"></div>
+      <div class="demo-custom-row">
+        <input type="color" id="demo-custom-color" value="#1f4f8c" aria-label="自訂主色" />
+        <span>自由選色（自動配諧和色）</span>
+      </div>
+      <div class="demo-custom-row">
+        <label for="demo-font-sel" style="flex-shrink:0">標題字型</label>
+        <select id="demo-font-sel" style="flex:1;padding:5px 8px;border:1px solid var(--border);border-radius:6px;background:#fff">
+          <option value="sans">現代無襯線（商務）</option>
+          <option value="serif">典雅襯線（人文）</option>
+        </select>
+      </div>
+      <a href="cms.html" class="ent-btn ent-btn-primary ent-btn-sm" style="width:100%;margin-top:4px">進 CMS 編輯內容與配色 →</a>
+    </div>
+
+    <script src="js/theme.js"></script>
+    <script src="js/default-data.js"></script>
+    <script src="js/renderer.js"></script>
+    <script src="js/analytics.js"></script>
+    <script src="js/site-app.js"></script>
+  </body>
+</html>
