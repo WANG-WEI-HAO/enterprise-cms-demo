@@ -5,6 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>晨曜數位顧問｜企業官網與視覺化 CMS 互動 Demo</title>
     <meta name="description" content="企業級官網與視覺化 CMS 互動式 Demo：自由切換品牌配色、畫布直接點選打字、橫幅輪播與不重複裝置數據分析。" />
+    <meta name="theme-color" content="#1f4f8c" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="晨曜官網 Demo" />
+    <link rel="icon" type="image/png" href="assets/favicon.png" />
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -132,5 +139,10 @@
     <script src="js/renderer.js"></script>
     <script src="js/analytics.js"></script>
     <script src="js/site-app.js"></script>
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+      }
+    </script>
   </body>
 </html>

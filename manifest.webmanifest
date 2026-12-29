@@ -1,0 +1,15 @@
+{
+  "name": "晨曜數位顧問｜企業官網互動 Demo",
+  "short_name": "晨曜官網 Demo",
+  "description": "企業級官網與視覺化 CMS 互動式 Demo：自由切換配色、捲動動畫與即時數據分析。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8f9fb",
+  "theme_color": "#1f4f8c",
+  "orientation": "portrait-primary",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
