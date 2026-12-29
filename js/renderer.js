@@ -472,5 +472,104 @@
     });
   }
 
-  window.ENT_RENDERER = { esc, sanitizeUrl, sanitizeRichHtml, renderSectionHtml, renderSectionBody, bindInteractive };
+  let revealObserver = null;
+
+  function tagRevealTargets(root) {
+    const sections = Array.from(root.querySelectorAll(".ent-sec"));
+    sections.forEach((sec, sIdx) => {
+      if (sec.classList.contains("is-full-bleed")) return;
+      const cards = sec.querySelectorAll(".ent-stat-card, .ent-card, .ent-step-card, .ent-testi-card, .ent-faq-item");
+      const head = sec.querySelector(".ent-sec-head");
+      const heroContent = sec.querySelector(".ent-hero-content");
+      const heroVisual = sec.querySelector(".ent-hero-visual");
+      const mtText = sec.querySelector(".ent-mt-text");
+      const mtMedia = sec.querySelector(".ent-mt-media");
+      const cta = sec.querySelector(".ent-cta-band");
+
+      if (heroContent) {
+        heroContent.setAttribute("data-reveal", "left");
+        heroContent.style.setProperty("--reveal-delay", "0ms");
+      }
+      if (heroVisual) {
+        heroVisual.setAttribute("data-reveal", "right");
+        heroVisual.style.setProperty("--reveal-delay", "140ms");
+      }
+      if (mtText) {
+        mtText.setAttribute("data-reveal", "left");
+        mtText.style.setProperty("--reveal-delay", "0ms");
+      }
+      if (mtMedia) {
+        mtMedia.setAttribute("data-reveal", "right");
+        mtMedia.style.setProperty("--reveal-delay", "120ms");
+      }
+      if (head) {
+        head.setAttribute("data-reveal", sIdx % 2 === 0 ? "left" : "right");
+        head.style.setProperty("--reveal-delay", "0ms");
+      }
+      if (cta) {
+        cta.setAttribute("data-reveal", "left");
+        cta.style.setProperty("--reveal-delay", "0ms");
+      }
+      if (cards.length) {
+        cards.forEach((card, i) => {
+          card.setAttribute("data-reveal", i % 2 === 0 ? "left" : "right");
+          card.style.setProperty("--reveal-delay", `${Math.min(i * 90, 450)}ms`);
+        });
+      } else if (!heroContent && !mtText && !cta) {
+        const inner = sec.querySelector(".ent-sec-inner");
+        if (inner) {
+          inner.setAttribute("data-reveal", sIdx % 2 === 0 ? "left" : "right");
+          inner.style.setProperty("--reveal-delay", "0ms");
+        }
+      }
+    });
+  }
+
+  function initScrollAnimations(root = document) {
+    if (revealObserver) {
+      revealObserver.disconnect();
+      revealObserver = null;
+    }
+    tagRevealTargets(root);
+    const targets = Array.from(root.querySelectorAll("[data-reveal]"));
+    if (!targets.length) return;
+    if (document.documentElement.dataset.motion === "none" || typeof IntersectionObserver === "undefined") {
+      targets.forEach((el) => el.classList.add("is-revealed"));
+      return;
+    }
+    revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-revealed");
+            revealObserver?.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -30px 0px" }
+    );
+    targets.forEach((el) => {
+      el.classList.remove("is-revealed");
+      revealObserver.observe(el);
+    });
+  }
+
+  function replayScrollAnimations(root = document) {
+    const targets = Array.from(root.querySelectorAll("[data-reveal]"));
+    targets.forEach((el) => el.classList.remove("is-revealed"));
+    // Force reflow so CSS transition restarts cleanly
+    void document.body.offsetHeight;
+    initScrollAnimations(root);
+  }
+
+  window.ENT_RENDERER = {
+    esc,
+    sanitizeUrl,
+    sanitizeRichHtml,
+    renderSectionHtml,
+    renderSectionBody,
+    bindInteractive,
+    initScrollAnimations,
+    replayScrollAnimations
+  };
 })();

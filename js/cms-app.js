@@ -234,6 +234,24 @@
         </select>
       </div>
       <div class="cms-field">
+        <label>捲動動畫風格</label>
+        <select id="t-motion" class="cms-select">
+          ${Object.entries(T.MOTION_PRESETS).map(([k, v]) => `<option value="${k}"${(site.theme?.motion || "rise") === k ? " selected" : ""}>${v.name} — ${v.desc}</option>`).join("")}
+        </select>
+      </div>
+      <div class="cms-field">
+        <label>動畫速度</label>
+        <select id="t-motion-speed" class="cms-select">
+          <option value="fast"${site.theme?.motionSpeed === "fast" ? " selected" : ""}>俐落快速（0.4s）</option>
+          <option value="normal"${(site.theme?.motionSpeed || "normal") === "normal" ? " selected" : ""}>商務標準（0.68s）</option>
+          <option value="slow"${site.theme?.motionSpeed === "slow" ? " selected" : ""}>沉穩優雅（0.95s）</option>
+        </select>
+      </div>
+      <div class="cms-field" style="display:flex;flex-direction:column;gap:6px;font-size:0.8rem">
+        <label style="display:flex;align-items:center;gap:6px;margin:0"><input id="t-stagger" type="checkbox"${site.theme?.motionStagger !== false ? " checked" : ""} /> 卡片依序交錯出現（Stagger）</label>
+        <label style="display:flex;align-items:center;gap:6px;margin:0"><input id="t-progress" type="checkbox"${site.theme?.scrollProgress !== false ? " checked" : ""} /> 前台頂部顯示捲動進度條</label>
+      </div>
+      <div class="cms-field">
         <label>頂部公告文字</label>
         <input type="text" id="t-notice" class="cms-input" value="${R.esc(site.notice?.text || "")}" />
       </div>
@@ -259,6 +277,10 @@
     document.getElementById("t-harmony").onchange = () => applyCustom(document.getElementById("t-color").value);
     document.getElementById("t-font").onchange = (e) => { site.theme.font = e.target.value; persist(); renderAll(); };
     document.getElementById("t-radius").onchange = (e) => { site.theme.radius = e.target.value; persist(); renderAll(); };
+    document.getElementById("t-motion").onchange = (e) => { site.theme.motion = e.target.value; persist(); T.applyTheme(site.theme); toast("已更新前台捲動動畫"); };
+    document.getElementById("t-motion-speed").onchange = (e) => { site.theme.motionSpeed = e.target.value; persist(); T.applyTheme(site.theme); };
+    document.getElementById("t-stagger").onchange = (e) => { site.theme.motionStagger = e.target.checked; persist(); T.applyTheme(site.theme); };
+    document.getElementById("t-progress").onchange = (e) => { site.theme.scrollProgress = e.target.checked; persist(); };
     document.getElementById("t-notice").oninput = (e) => { site.notice = { enabled: Boolean(e.target.value.trim()), text: e.target.value }; persist(); };
   }
 

@@ -8,7 +8,11 @@ window.ENT_DEFAULT_SITE = {
   theme: {
     id: "indigo",
     font: "sans",
-    radius: "md"
+    radius: "md",
+    motion: "rise",
+    motionSpeed: "normal",
+    motionStagger: true,
+    scrollProgress: true
   },
   notice: {
     enabled: true,

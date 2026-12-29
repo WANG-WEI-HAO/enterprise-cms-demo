@@ -165,7 +165,22 @@
       root.setProperty("--radius-md", "14px");
       root.setProperty("--radius-lg", "22px");
     }
+
+    const motion = theme?.motion || "rise";
+    const speedMap = { fast: "0.4s", normal: "0.68s", slow: "0.95s" };
+    const speed = speedMap[theme?.motionSpeed] || speedMap.normal;
+    document.documentElement.dataset.motion = motion;
+    document.documentElement.dataset.stagger = theme?.motionStagger === false ? "0" : "1";
+    root.setProperty("--motion-dur", speed);
   }
 
-  window.ENT_THEME = { PRESETS, generateHarmony, resolveTheme, applyTheme, hexToHsl, hslToHex };
+  const MOTION_PRESETS = {
+    rise: { name: "商務上浮", desc: "柔和上浮＋淡入（經典官網）" },
+    fade: { name: "典雅淡入", desc: "克制優雅漸顯（顧問／精品）" },
+    slide: { name: "俐落滑入", desc: "左右交錯滑入（科技／製造）" },
+    zoom: { name: "視覺展開", desc: "輕微縮放浮現（設計／發表）" },
+    none: { name: "極簡靜態", desc: "關閉動畫，直接呈現" }
+  };
+
+  window.ENT_THEME = { PRESETS, MOTION_PRESETS, generateHarmony, resolveTheme, applyTheme, hexToHsl, hslToHex };
 })();

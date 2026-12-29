@@ -62,6 +62,11 @@
       .map((s) => R.renderSectionHtml(s, false))
       .join("");
     R.bindInteractive(root);
+    if (R.initScrollAnimations) R.initScrollAnimations(root);
+
+    // Scroll Progress Bar visibility
+    const scrollBar = document.getElementById("ent-scroll-bar");
+    if (scrollBar) scrollBar.classList.toggle("hidden", site.theme?.scrollProgress === false);
 
     // Footer
     document.getElementById("ft-name").textContent = site.siteName;
@@ -128,6 +133,44 @@
     T.applyTheme(site.theme);
   };
   document.getElementById("demo-font-sel").value = site.theme?.font || "sans";
+
+  const motionSel = document.getElementById("demo-motion-sel");
+  const speedSel = document.getElementById("demo-speed-sel");
+  const replayBtn = document.getElementById("demo-replay-motion");
+  if (motionSel) {
+    motionSel.value = site.theme?.motion || "rise";
+    motionSel.onchange = (e) => {
+      site.theme = { ...(site.theme || {}), motion: e.target.value };
+      saveSite();
+      T.applyTheme(site.theme);
+      R.replayScrollAnimations?.(document.getElementById("ent-main"));
+    };
+  }
+  if (speedSel) {
+    speedSel.value = site.theme?.motionSpeed || "normal";
+    speedSel.onchange = (e) => {
+      site.theme = { ...(site.theme || {}), motionSpeed: e.target.value };
+      saveSite();
+      T.applyTheme(site.theme);
+      R.replayScrollAnimations?.(document.getElementById("ent-main"));
+    };
+  }
+  if (replayBtn) {
+    replayBtn.onclick = () => {
+      R.replayScrollAnimations?.(document.getElementById("ent-main"));
+    };
+  }
+
+  function updateScrollBar() {
+    const bar = document.getElementById("ent-scroll-bar");
+    if (!bar || bar.classList.contains("hidden")) return;
+    const h = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = h > 0 ? Math.min(100, Math.max(0, (window.scrollY / h) * 100)) : 0;
+    bar.style.width = `${pct.toFixed(1)}%`;
+  }
+  window.addEventListener("scroll", updateScrollBar, { passive: true });
+  window.addEventListener("resize", updateScrollBar);
+  updateScrollBar();
 
   document.addEventListener("click", (e) => {
     if (!pop.classList.contains("hidden") && !pop.contains(e.target) && !fab.contains(e.target)) {

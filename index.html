@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="css/site.css" />
   </head>
   <body>
+    <div id="ent-scroll-bar" class="ent-scroll-bar hidden" aria-hidden="true"></div>
     <div id="ent-notice" class="ent-notice hidden">
       <strong>DEMO</strong><span id="ent-notice-text"></span>
     </div>
@@ -94,6 +95,25 @@
           <option value="sans">現代無襯線（商務）</option>
           <option value="serif">典雅襯線（人文）</option>
         </select>
+      </div>
+      <div class="demo-custom-row">
+        <label for="demo-motion-sel" style="flex-shrink:0">捲動動畫</label>
+        <select id="demo-motion-sel" style="flex:1;padding:5px 8px;border:1px solid var(--border);border-radius:6px;background:#fff">
+          <option value="rise">商務上浮（經典）</option>
+          <option value="fade">典雅淡入（柔和）</option>
+          <option value="slide">俐落滑入（科技）</option>
+          <option value="zoom">視覺展開（設計）</option>
+          <option value="none">極簡靜態（無動畫）</option>
+        </select>
+      </div>
+      <div class="demo-custom-row">
+        <label for="demo-speed-sel" style="flex-shrink:0">動畫速度</label>
+        <select id="demo-speed-sel" style="flex:1;padding:5px 8px;border:1px solid var(--border);border-radius:6px;background:#fff">
+          <option value="fast">俐落快速</option>
+          <option value="normal">商務標準</option>
+          <option value="slow">沉穩優雅</option>
+        </select>
+        <button type="button" id="demo-replay-motion" class="ent-btn ent-btn-outline ent-btn-sm" style="padding:5px 9px;font-size:0.74rem" title="重播當前頁面動畫">重播</button>
       </div>
       <a href="cms.html" class="ent-btn ent-btn-primary ent-btn-sm" style="width:100%;margin-top:4px">進 CMS 編輯內容與配色 →</a>
     </div>
