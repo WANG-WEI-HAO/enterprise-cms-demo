@@ -1,5 +1,5 @@
 // Service Worker for Enterprise CMS Demo (works cleanly under GitHub Pages subpath)
-const VERSION = "v1.0.0";
+const VERSION = "v1.0.1";
 const CACHE_NAME = `ent-cms-demo-${VERSION}`;
 
 const PRECACHE = [
@@ -35,20 +35,21 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+      .then(() => self.clients.matchAll({ type: "window" }))
+      .then((clients) => clients.forEach((c) => c.postMessage({ type: "SW_UPDATED", version: VERSION })))
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET" || !req.url.startsWith(self.location.origin)) return;
 
-  // Network-first for HTML/CSS/JS so updates appear quickly, fallback to cache offline
+  // Network-first bypassing HTTP cache so updates apply immediately on personal devices
   event.respondWith(
-    fetch(req)
+    fetch(req, { cache: "no-store" })
       .then((res) => {
         if (res && res.status === 200) {
           const copy = res.clone();
