@@ -44,12 +44,15 @@
     document.getElementById("ent-brand-tag").textContent = site.brandTag || "ENTERPRISE";
     document.getElementById("ent-brand-mark").textContent = (site.siteName || "L").slice(0, 1);
 
-    // Nav
+    // Nav (with desktop overflow "⋯ 更多" menu)
     const navPages = site.pages.filter((p) => p.showInNav !== false);
     const navHtml = navPages
       .map((p) => `<a href="#page:${R.esc(p.slug)}" class="ent-nav-link${p.id === page.id ? " active" : ""}">${R.esc(p.title)}</a>`)
       .join("");
-    document.getElementById("ent-nav").innerHTML = navHtml;
+    const topNav = document.getElementById("ent-nav");
+    topNav.innerHTML = navHtml + `<div class="ent-more-wrap hidden" id="ent-more-wrap"><button type="button" id="ent-more-btn" class="ent-more-btn" aria-haspopup="true" aria-expanded="false" title="更多頁面">⋯</button><div id="ent-more-menu" class="ent-more-menu hidden" role="menu"></div></div>`;
+    layoutTopNav();
+
     document.getElementById("ent-drawer-nav").innerHTML = navHtml;
     document.querySelectorAll("#ent-drawer-nav a").forEach((a) => {
       a.onclick = () => closeDrawer();
@@ -82,14 +85,72 @@
     renderThemePop();
   }
 
-  // Drawer
+  function layoutTopNav() {
+    const topNav = document.getElementById("ent-nav");
+    const moreWrap = document.getElementById("ent-more-wrap");
+    const moreBtn = document.getElementById("ent-more-btn");
+    const moreMenu = document.getElementById("ent-more-menu");
+    if (!topNav || !moreWrap || !moreBtn || !moreMenu) return;
+    if (window.innerWidth <= 960) return;
+
+    const links = Array.from(topNav.querySelectorAll("a.ent-nav-link"));
+    links.forEach((a) => a.classList.remove("hidden"));
+    moreWrap.classList.add("hidden");
+    moreMenu.classList.add("hidden");
+    moreMenu.innerHTML = "";
+    moreBtn.classList.remove("active");
+    if (topNav.scrollWidth <= topNav.clientWidth + 2) return;
+
+    moreWrap.classList.remove("hidden");
+    const overflow = [];
+    for (let i = links.length - 1; i >= 0; i--) {
+      if (topNav.scrollWidth <= topNav.clientWidth + 1) break;
+      links[i].classList.add("hidden");
+      overflow.unshift(links[i]);
+    }
+    if (!overflow.length) { moreWrap.classList.add("hidden"); return; }
+
+    moreMenu.innerHTML = overflow
+      .map((a) => {
+        const act = a.classList.contains("active");
+        if (act) moreBtn.classList.add("active");
+        return `<a href="${R.esc(a.getAttribute("href") || "#")}" class="ent-more-item${act ? " active" : ""}" role="menuitem">${R.esc(a.textContent)}</a>`;
+      })
+      .join("");
+    moreBtn.onclick = (e) => {
+      e.stopPropagation();
+      const willOpen = moreMenu.classList.contains("hidden");
+      moreMenu.classList.toggle("hidden", !willOpen);
+      moreBtn.setAttribute("aria-expanded", String(willOpen));
+    };
+  }
+  window.addEventListener("resize", () => layoutTopNav());
+  document.addEventListener("click", (e) => {
+    const mm = document.getElementById("ent-more-menu");
+    if (mm && !mm.classList.contains("hidden") && !e.target.closest("#ent-more-wrap")) mm.classList.add("hidden");
+  });
+
+  // Smooth Slide-In Drawer
   const drawer = document.getElementById("ent-drawer");
   const backdrop = document.getElementById("ent-drawer-backdrop");
-  function openDrawer() { drawer.classList.remove("hidden"); backdrop.classList.remove("hidden"); }
-  function closeDrawer() { drawer.classList.add("hidden"); backdrop.classList.add("hidden"); }
+  function openDrawer() {
+    drawer.classList.add("is-open");
+    backdrop.classList.add("is-open");
+    drawer.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  }
+  function closeDrawer() {
+    drawer.classList.remove("is-open");
+    backdrop.classList.remove("is-open");
+    drawer.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  }
   document.getElementById("ent-menu-btn").onclick = openDrawer;
   document.getElementById("ent-drawer-close").onclick = closeDrawer;
   backdrop.onclick = closeDrawer;
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && drawer.classList.contains("is-open")) closeDrawer();
+  });
 
   // Floating Live Theme Customizer Pill
   const fab = document.getElementById("demo-theme-fab");

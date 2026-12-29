@@ -468,6 +468,19 @@
         slider.addEventListener("mouseenter", () => { paused = true; stop(); });
         slider.addEventListener("mouseleave", () => { paused = false; start(); });
       }
+      let touchX = null;
+      slider.addEventListener("touchstart", (e) => {
+        touchX = e.touches?.[0]?.clientX ?? null;
+      }, { passive: true });
+      slider.addEventListener("touchend", (e) => {
+        if (touchX === null) return;
+        const dx = (e.changedTouches?.[0]?.clientX ?? touchX) - touchX;
+        touchX = null;
+        if (Math.abs(dx) > 40) {
+          goTo(idx + (dx < 0 ? 1 : -1));
+          start();
+        }
+      }, { passive: true });
       start();
     });
   }

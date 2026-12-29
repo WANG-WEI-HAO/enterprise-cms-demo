@@ -126,9 +126,9 @@
     const listEl = document.getElementById("cms-sections");
     listEl.innerHTML = (page.sections || [])
       .map((sec, idx) => `
-        <div class="cms-sec-wrap${sec.id === selectedSecId ? " selected" : ""}${sec.hidden ? " is-hidden" : ""}" data-sec-id="${R.esc(sec.id)}" data-idx="${idx}">
+        <div class="cms-sec-wrap${sec.id === selectedSecId ? " selected" : ""}${sec.hidden ? " is-hidden" : ""}" draggable="true" data-sec-id="${R.esc(sec.id)}" data-idx="${idx}">
           <div class="cms-sec-toolbar">
-            <span>${R.esc(TYPE_LABELS[sec.type] || sec.type)}</span>
+            <span>⋮⋮ ${R.esc(TYPE_LABELS[sec.type] || sec.type)}</span>
             <button type="button" class="cms-tb-btn" data-act="up">↑</button>
             <button type="button" class="cms-tb-btn" data-act="down">↓</button>
             <button type="button" class="cms-tb-btn" data-act="dup">複製</button>
@@ -139,6 +139,9 @@
         </div>`)
       .join("");
 
+    let dragIdx = null;
+    const clearDrop = () => listEl.querySelectorAll(".drag-over-top,.drag-over-bottom,.dragging").forEach((x) => x.classList.remove("drag-over-top", "drag-over-bottom", "dragging"));
+
     listEl.querySelectorAll(".cms-sec-wrap").forEach((wrap) => {
       const id = wrap.dataset.secId;
       const idx = Number(wrap.dataset.idx);
@@ -147,12 +150,47 @@
         selectedSecId = id;
         activePanel = "props";
         renderAll();
+        if (window.innerWidth <= 960) setMobileView("props");
       };
       wrap.querySelectorAll("[data-act]").forEach((btn) => {
         btn.onclick = (e) => {
           e.stopPropagation();
           handleSecAction(btn.dataset.act, id);
         };
+      });
+      wrap.addEventListener("dragstart", (e) => {
+        if (wrap.classList.contains("is-rt-editing")) { e.preventDefault(); return; }
+        dragIdx = idx;
+        wrap.classList.add("dragging");
+        e.dataTransfer.effectAllowed = "move";
+      });
+      wrap.addEventListener("dragend", () => { dragIdx = null; clearDrop(); });
+      wrap.addEventListener("dragover", (e) => {
+        if (dragIdx === null || dragIdx === idx) return;
+        e.preventDefault();
+        const r = wrap.getBoundingClientRect();
+        const top = e.clientY < r.top + r.height / 2;
+        wrap.classList.toggle("drag-over-top", top);
+        wrap.classList.toggle("drag-over-bottom", !top);
+      });
+      wrap.addEventListener("dragleave", () => wrap.classList.remove("drag-over-top", "drag-over-bottom"));
+      wrap.addEventListener("drop", (e) => {
+        e.preventDefault();
+        if (dragIdx === null || dragIdx === idx) { clearDrop(); return; }
+        const r = wrap.getBoundingClientRect();
+        const top = e.clientY < r.top + r.height / 2;
+        clearDrop();
+        const secs = currentPage().sections;
+        let target = top ? idx : idx + 1;
+        if (dragIdx < target) target -= 1;
+        if (target !== dragIdx) {
+          snapshot();
+          const [moved] = secs.splice(dragIdx, 1);
+          secs.splice(target, 0, moved);
+          persist("已重新排序");
+          renderAll();
+        }
+        dragIdx = null;
       });
     });
 
@@ -493,6 +531,55 @@
     a.click();
     toast("已下載 JSON 備份");
   };
+
+  // Mobile Bottom Tab Bar (App-like UX)
+  function setMobileView(view) {
+    const isCanvas = view === "canvas";
+    document.body.classList.toggle("cms-mob-canvas", isCanvas);
+    document.body.classList.toggle("cms-mob-panel", !isCanvas);
+    if (!isCanvas) { activePanel = view; renderSidebar(); }
+    document.querySelectorAll(".cms-mob-tab").forEach((t) => t.classList.toggle("active", t.dataset.mview === view));
+  }
+  document.querySelectorAll(".cms-mob-tab").forEach((t) => {
+    t.onclick = () => setMobileView(t.dataset.mview);
+  });
+  setMobileView("canvas");
+
+  // Full-screen Preview Overlay
+  let previewPageId = currentPageId;
+  function renderPreview() {
+    const page = site.pages.find((p) => p.id === previewPageId) || currentPage();
+    const frame = document.getElementById("preview-frame");
+    const navHtml = site.pages.map((p) => `<button type="button" class="${p.id === page.id ? "active" : ""}" data-prev-pid="${R.esc(p.id)}">${R.esc(p.title)}</button>`).join("");
+    const bodyHtml = (page.sections || []).filter((s) => !s.hidden).map((s) => R.renderSectionHtml(s, false)).join("");
+    frame.innerHTML = `<div class="cms-mock-header"><strong>${R.esc(site.siteName)}</strong><div class="cms-mock-nav">${navHtml}</div></div>${bodyHtml}`;
+    frame.querySelectorAll("[data-prev-pid]").forEach((b) => {
+      b.onclick = () => { previewPageId = b.dataset.prevPid; renderPreview(); };
+    });
+    R.bindInteractive(frame);
+    if (R.initScrollAnimations) R.initScrollAnimations(frame);
+  }
+  const prevBtn = document.getElementById("btn-preview");
+  const prevOv = document.getElementById("preview-overlay");
+  if (prevBtn && prevOv) {
+    prevBtn.onclick = () => {
+      window.ENT_RICH?.deactivate();
+      previewPageId = currentPageId;
+      prevOv.classList.remove("hidden");
+      renderPreview();
+    };
+    document.getElementById("btn-close-preview").onclick = () => prevOv.classList.add("hidden");
+    prevOv.querySelectorAll("[data-pvp]").forEach((b) => {
+      b.onclick = () => {
+        prevOv.querySelectorAll("[data-pvp]").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        document.getElementById("preview-frame").className = `cms-preview-frame vp-${b.dataset.pvp}`;
+      };
+    });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && prevOv && !prevOv.classList.contains("hidden")) prevOv.classList.add("hidden");
+  });
 
   renderAll();
 })();
