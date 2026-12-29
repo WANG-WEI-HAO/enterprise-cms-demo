@@ -513,7 +513,7 @@ body.cms-body {
   border-top: 1px solid #d8dee6;
   padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
   grid-template-columns: repeat(5, 1fr);
-  z-index: 50;
+  z-index: 80;
 }
 
 .cms-mob-tab {

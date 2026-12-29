@@ -1168,7 +1168,7 @@
   .ent-header-inner { padding: 0 14px; height: 60px; }
   .ent-sec { padding: 44px 16px; }
   .ent-stats-grid, .ent-steps-grid, .ent-cards-grid, .ent-testi-grid { grid-template-columns: 1fr !important; }
-  .ent-bs-inner { padding: 22px 42px; }
+  .ent-bs-inner { padding: 24px 54px; }
   .ent-bs-prev, .ent-bs-next { width: 34px; height: 34px; font-size: 1.4rem; }
   .ent-bs-prev { left: 8px; }
   .ent-bs-next { right: 8px; }
