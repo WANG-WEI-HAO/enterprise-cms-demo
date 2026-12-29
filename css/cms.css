@@ -598,3 +598,30 @@ body.cms-body {
   .cms-preview-bar span { display: none; }
   .cms-preview-stage { padding: 8px; }
 }
+
+.cms-item-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px;
+  background: #f8fafc;
+  margin-bottom: 8px;
+}
+
+.cms-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.cms-tb-btn.dark {
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+.cms-tb-btn.dark:hover { background: #cbd5e1; }
+.cms-tb-btn.danger.dark { background: #fee2e2; color: #b91c1c; }
+.cms-tb-btn.danger.dark:hover { background: #fecaca; }

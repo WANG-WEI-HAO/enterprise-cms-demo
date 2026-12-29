@@ -390,6 +390,120 @@
         `;
       }
 
+      case "quickNav": {
+        const items = Array.isArray(sec.items) ? sec.items : [];
+        const cols = Math.min(Math.max(Number(sec.columns) || 4, 2), 6);
+        return `
+          ${sectionHeader(sec, "center")}
+          <div class="ent-qnav-grid" style="grid-template-columns:repeat(${cols}, 1fr)">
+            ${items.map((it) => `
+              <a class="ent-qnav-tile" ${linkAttrs(it.url, it.newTab, isEditor)}>
+                <strong>${esc(it.label || "連結")}</strong>
+                ${it.sub ? `<small>${esc(it.sub)}</small>` : ""}
+              </a>`).join("")}
+          </div>
+        `;
+      }
+
+      case "image":
+        return `
+          ${sectionHeader(sec, "center")}
+          <figure class="ent-img-fig">
+            ${sec.image ? `<img src="${esc(sec.image)}" alt="${esc(sec.alt || sec.caption || "")}" loading="lazy" />` : renderVisualArt("accent", "card")}
+            ${sec.caption ? `<figcaption>${esc(sec.caption)}</figcaption>` : ""}
+          </figure>
+        `;
+
+      case "gallery": {
+        const items = Array.isArray(sec.items) ? sec.items : [];
+        const isCar = sec.display === "carousel";
+        const cols = Math.min(Math.max(Number(sec.columns) || 3, 1), 4);
+        return `
+          ${sectionHeader(sec, "center")}
+          <div class="${isCar ? "ent-gal-carousel" : "ent-gal-grid"}" ${isCar ? "" : `style="grid-template-columns:repeat(${cols}, 1fr)"`}>
+            ${items.map((it) => `
+              <figure class="ent-gal-item"${isEditor || !it.image ? "" : ` data-lightbox-src="${esc(it.image)}" data-lightbox-cap="${esc(it.caption || "")}"`}>
+                ${it.image ? `<img src="${esc(it.image)}" alt="${esc(it.caption || "")}" loading="lazy" />` : renderVisualArt(it.tone || "accent", "mesh")}
+                ${it.caption ? `<figcaption>${esc(it.caption)}</figcaption>` : ""}
+              </figure>`).join("")}
+          </div>
+        `;
+      }
+
+      case "video": {
+        const val = String(sec.youtubeUrl || "").trim();
+        const m = val.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/) || (/^[a-zA-Z0-9_-]{11}$/.test(val) ? [val, val] : null);
+        const ytId = m ? m[1] : "";
+        return `
+          ${sectionHeader(sec, "center")}
+          <div class="ent-video-frame">
+            ${ytId
+              ? `<iframe src="https://www.youtube.com/embed/${esc(ytId)}?rel=0" title="${esc(sec.heading || "YouTube")}" allowfullscreen loading="lazy"></iframe>`
+              : `<div class="ent-embed-empty">請在右側屬性面板貼上 YouTube 影片網址</div>`}
+          </div>
+        `;
+      }
+
+      case "calendar": {
+        const url = String(sec.calendarUrl || "").trim();
+        const h = Math.min(Math.max(Number(sec.height) || 480, 280), 900);
+        return `
+          ${sectionHeader(sec, "center")}
+          ${/^https?:\/\//i.test(url)
+            ? `<div class="ent-embed-wrap" style="height:${h}px"><iframe src="${esc(url)}" title="${esc(sec.heading || "行事曆")}" loading="lazy"></iframe></div>`
+            : `<div class="ent-embed-empty">請在右側屬性填入 Google 行事曆內嵌網址（calendar.google.com/calendar/embed?...）</div>`}
+        `;
+      }
+
+      case "gasEmbed": {
+        const url = String(sec.gasUrl || "").trim();
+        const h = Math.min(Math.max(Number(sec.height) || 480, 260), 1000);
+        return `
+          ${sectionHeader(sec, "center")}
+          ${/^https?:\/\//i.test(url)
+            ? `<div class="ent-embed-wrap" style="height:${h}px"><iframe src="${esc(url)}" title="${esc(sec.heading || "GAS 微服務")}" loading="lazy" sandbox="allow-scripts allow-forms allow-same-origin allow-popups"></iframe></div>`
+            : `<div class="ent-embed-empty">請在右側屬性填入 Google Apps Script Web App 網址（.../exec）</div>`}
+        `;
+      }
+
+      case "downloads": {
+        const items = Array.isArray(sec.items) ? sec.items : [];
+        return `
+          ${sectionHeader(sec, "center")}
+          <div class="ent-dl-list">
+            ${items.map((it) => `
+              <div class="ent-dl-row">
+                <div class="ent-dl-info">
+                  <span class="ent-dl-badge">${esc(it.badge || "PDF")}</span>
+                  <div><strong>${esc(it.title || "檔案名稱")}</strong>${it.desc ? `<small>${esc(it.desc)}</small>` : ""}</div>
+                </div>
+                <a class="ent-btn ent-btn-outline ent-btn-sm" ${linkAttrs(it.url || "#", true, isEditor)}>下載 ↗</a>
+              </div>`).join("")}
+          </div>
+        `;
+      }
+
+      case "timeline": {
+        const items = Array.isArray(sec.items) ? sec.items : [];
+        return `
+          ${sectionHeader(sec, "center")}
+          <div class="ent-tl-list">
+            ${items.map((it) => `
+              <div class="ent-tl-item">
+                <span class="ent-tl-dot" aria-hidden="true"></span>
+                <div class="ent-tl-card">
+                  <div class="ent-tl-meta">
+                    ${it.time ? `<span class="ent-tl-time">${esc(it.time)}</span>` : ""}
+                    ${it.badge ? `<span class="ent-card-badge">${esc(it.badge)}</span>` : ""}
+                  </div>
+                  <h3>${esc(it.title || "行程項目")}</h3>
+                  ${it.desc ? `<p>${esc(it.desc)}</p>` : ""}
+                </div>
+              </div>`).join("")}
+          </div>
+        `;
+      }
+
       case "divider":
         return `<hr class="ent-divider" />`;
 
@@ -415,6 +529,19 @@
   }
 
   function bindInteractive(root = document) {
+    root.querySelectorAll("[data-lightbox-src]").forEach((fig) => {
+      fig.onclick = () => {
+        const old = document.getElementById("ent-lightbox");
+        if (old) old.remove();
+        const ov = document.createElement("div");
+        ov.id = "ent-lightbox";
+        ov.className = "ent-lightbox";
+        const cap = fig.getAttribute("data-lightbox-cap") || "";
+        ov.innerHTML = `<button type="button" class="ent-lightbox-close" aria-label="關閉">×</button><img src="${esc(fig.getAttribute("data-lightbox-src"))}" alt="${esc(cap)}" />${cap ? `<div class="ent-lightbox-cap">${esc(cap)}</div>` : ""}`;
+        ov.onclick = (e) => { if (e.target === ov || e.target.classList.contains("ent-lightbox-close")) ov.remove(); };
+        document.body.appendChild(ov);
+      };
+    });
     root.querySelectorAll("[data-ent-slider]").forEach((slider) => {
       if (slider.dataset.bound === "1") return;
       slider.dataset.bound = "1";

@@ -11,6 +11,14 @@
     mediaText: "圖文並茂區塊",
     steps: "01→04 流程步驟",
     testimonials: "客戶見證回饋",
+    quickNav: "快速導覽格",
+    image: "圖片區塊",
+    gallery: "相簿 / 輪播",
+    video: "YouTube 影音",
+    calendar: "Google 行事曆",
+    gasEmbed: "GAS 微服務",
+    downloads: "檔案下載",
+    timeline: "活動時間軸",
     faq: "常見問答 FAQ",
     cta: "行動呼籲橫幅",
     text: "可直接打字文字框",
@@ -95,6 +103,22 @@
         return { id, type, bg: "white", hidden: false, align: "center", items: [{ id: uid("btn"), label: "主要按鈕", url: "#page:contact", style: "primary" }, { id: uid("btn"), label: "次要按鈕", url: "index.html", style: "outline" }] };
       case "hero":
         return { id, type, bg: "white", hidden: false, eyebrow: "ENTERPRISE SOLUTION", title: "打造專業且可自主維護的品牌網站", subtitle: "從視覺設計到視覺化 CMS 與數據分析，一站完成。", primaryLabel: "開始了解", primaryUrl: "#page:services", secondaryLabel: "聯絡我們", secondaryUrl: "#page:contact", pills: ["自由配色", "直接打字編輯"] };
+      case "quickNav":
+        return { id, type, bg: "soft", hidden: false, eyebrow: "QUICK ACCESS", heading: "快速導覽", columns: 4, items: [{ id: uid("qn"), label: "核心服務", sub: "方案總覽", url: "#page:services" }, { id: uid("qn"), label: "關於我們", sub: "品牌故事", url: "#page:about" }, { id: uid("qn"), label: "聯絡諮詢", sub: "預約演示", url: "#page:contact" }, { id: uid("qn"), label: "開啟後台", sub: "CMS 沙盒", url: "cms.html" }] };
+      case "image":
+        return { id, type, bg: "white", hidden: false, eyebrow: "MEDIA", heading: "精選形象圖片", image: "", alt: "形象圖片", caption: "可於右側屬性面板輸入圖片網址或上傳本機圖片。" };
+      case "gallery":
+        return { id, type, bg: "soft", hidden: false, eyebrow: "GALLERY", heading: "活動相簿 / 輪播", display: "grid", columns: 3, items: [{ id: uid("gl"), tone: "accent", image: "", caption: "精選剪影一" }, { id: uid("gl"), tone: "secondary", image: "", caption: "精選剪影二" }, { id: uid("gl"), tone: "dark", image: "", caption: "精選剪影三" }] };
+      case "video":
+        return { id, type, bg: "warm", hidden: false, eyebrow: "VIDEO", heading: "精選 YouTube 影片", youtubeUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" };
+      case "calendar":
+        return { id, type, bg: "white", hidden: false, eyebrow: "SCHEDULE", heading: "活動行事曆", subtitle: "貼上 Google 行事曆內嵌網址即可顯示。", calendarUrl: "", height: 480 };
+      case "gasEmbed":
+        return { id, type, bg: "white", hidden: false, eyebrow: "WEB APP", heading: "GAS 微服務嵌入", subtitle: "貼上 Google Apps Script Web App 網址（.../exec）。", gasUrl: "", height: 480 };
+      case "downloads":
+        return { id, type, bg: "soft", hidden: false, eyebrow: "RESOURCES", heading: "表單與檔案下載", items: [{ id: uid("dl"), badge: "PDF", title: "年度服務簡介", desc: "可於右側屬性修改下載連結。", url: "https://" }, { id: uid("dl"), badge: "DOC", title: "專案需求訪談表", desc: "填寫後與我們聯繫。", url: "https://" }] };
+      case "timeline":
+        return { id, type, bg: "warm", hidden: false, eyebrow: "TIMELINE", heading: "活動流程與時間軸", items: [{ id: uid("tl"), time: "09:00 – 09:30", badge: "報到", title: "迎賓簽到與交流", desc: "領取活動手冊與簡報資料。" }, { id: uid("tl"), time: "09:30 – 11:00", badge: "專題", title: "主題分享與案例演示", desc: "實際操作 CMS 與即時換色。" }, { id: uid("tl"), time: "11:00 – 12:00", badge: "Q&A", title: "自由交流與問答", desc: "針對需求討論客製方案。" }] };
       default:
         return { id, type: "divider", bg: "white", hidden: false };
     }
@@ -326,14 +350,22 @@
     const items = [
       ["text", "文字框", "點選直接打字"],
       ["bannerSlider", "橫幅輪播", "滑動/淡入/滾動"],
+      ["hero", "Hero主視覺", "雙欄大標+CTA"],
       ["stats", "數據指標列", "企業信任數字"],
       ["cards", "服務卡片", "SVG圖示卡片"],
       ["mediaText", "圖文並茂", "左右排版對調"],
       ["steps", "流程步驟", "01→04 步驟卡"],
       ["testimonials", "客戶見證", "回饋引述卡片"],
+      ["quickNav", "快速導覽格", "多格捷徑方塊"],
+      ["image", "圖片區塊", "網址/本機上傳"],
+      ["gallery", "相簿/輪播", "網格/燈箱放大"],
+      ["video", "YouTube影音", "貼上網址內嵌"],
+      ["calendar", "Google行事曆", "內嵌行程表"],
+      ["gasEmbed", "GAS微服務", "嵌入 Apps Script"],
+      ["downloads", "檔案下載", "PDF/DOC 下載"],
+      ["timeline", "活動時間軸", "時程與大事記"],
       ["faq", "常見問答", "摺疊手風琴"],
       ["cta", "行動呼籲", "強調轉換橫幅"],
-      ["hero", "Hero主視覺", "首頁大標題區"],
       ["buttons", "按鈕組", "主次CTA並排"],
       ["divider", "分隔線", "節奏區隔"]
     ];
@@ -421,6 +453,65 @@
     }
     if (sec.type === "mediaText") {
       html += `<div class="cms-field"><label>圖文位置</label><select id="p-layout" class="cms-select"><option value="image-right"${sec.layout !== "image-left" ? " selected" : ""}>左文右圖</option><option value="image-left"${sec.layout === "image-left" ? " selected" : ""}>左圖右文</option></select></div>`;
+      html += `<div class="cms-field"><label>圖片網址（或上傳）</label><input id="p-image" class="cms-input" value="${R.esc(sec.image || "")}" placeholder="留空使用主題漸層視覺" /><input id="p-image-file" type="file" accept="image/*" style="margin-top:6px;font-size:0.76rem;width:100%" /></div>`;
+    }
+    if (sec.type === "image") {
+      html += `<div class="cms-field"><label>圖片網址（或上傳）</label><input id="p-image" class="cms-input" value="${R.esc(sec.image || "")}" /><input id="p-image-file" type="file" accept="image/*" style="margin-top:6px;font-size:0.76rem;width:100%" /></div>`;
+      html += `<div class="cms-field"><label>圖片說明</label><input id="p-caption" class="cms-input" value="${R.esc(sec.caption || "")}" /></div>`;
+    }
+    if (sec.type === "gallery") {
+      html += `<div class="cms-field"><label>顯示模式</label><select id="p-display" class="cms-select"><option value="grid"${sec.display !== "carousel" ? " selected" : ""}>網格排列（點圖放大）</option><option value="carousel"${sec.display === "carousel" ? " selected" : ""}>橫向滑動輪播</option></select></div>`;
+    }
+    if (sec.type === "video") {
+      html += `<div class="cms-field"><label>YouTube 影片網址</label><input id="p-yt" class="cms-input" value="${R.esc(sec.youtubeUrl || "")}" placeholder="https://www.youtube.com/watch?v=..." /></div>`;
+    }
+    if (sec.type === "calendar") {
+      html += `<div class="cms-field"><label>Google 行事曆內嵌網址</label><input id="p-cal-url" class="cms-input" value="${R.esc(sec.calendarUrl || "")}" placeholder="https://calendar.google.com/calendar/embed?..." /></div>`;
+      html += `<div class="cms-field"><label>高度（px）</label><input id="p-height" type="number" min="280" max="900" class="cms-input" value="${Number(sec.height) || 480}" /></div>`;
+    }
+    if (sec.type === "gasEmbed") {
+      html += `<div class="cms-field"><label>GAS Web App 網址（.../exec）</label><input id="p-gas-url" class="cms-input" value="${R.esc(sec.gasUrl || "")}" placeholder="https://script.google.com/macros/s/.../exec" /></div>`;
+      html += `<div class="cms-field"><label>高度（px）</label><input id="p-height" type="number" min="260" max="1000" class="cms-input" value="${Number(sec.height) || 480}" /></div>`;
+    }
+
+    // Generic Full Item-Level Editor (add/delete/reorder/edit/upload)
+    if (Array.isArray(sec.items)) {
+      const ITEM_FIELDS = {
+        bannerSlider: [["image", "圖片網址(選填)"], ["eyebrow", "眉標"], ["title", "標題"], ["subtitle", "副標"], ["buttonLabel", "按鈕文字"], ["url", "連結網址"]],
+        gallery: [["image", "圖片網址(選填)"], ["caption", "圖片說明"]],
+        cards: [["badge", "標籤"], ["title", "標題"], ["body", "說明"], ["linkText", "連結文字"], ["url", "連結網址"]],
+        stats: [["value", "數值"], ["label", "名稱"], ["desc", "補充說明"]],
+        steps: [["num", "編號"], ["title", "標題"], ["desc", "說明"]],
+        testimonials: [["quote", "回饋內容"], ["author", "姓名/稱謂"], ["role", "單位/職稱"]],
+        faq: [["q", "問題"], ["a", "回答"]],
+        downloads: [["badge", "格式(PDF/DOC)"], ["title", "檔案名稱"], ["desc", "說明"], ["url", "下載網址"]],
+        timeline: [["time", "時間"], ["badge", "標籤"], ["title", "標題"], ["desc", "說明"]],
+        quickNav: [["label", "名稱"], ["sub", "副標"], ["url", "連結網址"]],
+        buttons: [["label", "按鈕文字"], ["url", "連結網址"]]
+      };
+      const fields = ITEM_FIELDS[sec.type] || [];
+      if (fields.length) {
+        html += `<div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0 8px"><strong style="font-size:0.84rem">項目清單（${sec.items.length}）</strong><button type="button" id="p-add-item" class="cms-btn cms-btn-primary cms-btn-sm">＋ 新增</button></div>`;
+        html += sec.items.map((it, i) => `
+          <div class="cms-item-card" data-iidx="${i}">
+            <div class="cms-item-head">
+              <span>項目 ${i + 1}</span>
+              <div style="display:flex;gap:3px">
+                <button type="button" class="cms-tb-btn dark" data-iact="up">↑</button>
+                <button type="button" class="cms-tb-btn dark" data-iact="down">↓</button>
+                <button type="button" class="cms-tb-btn danger dark" data-iact="del">刪</button>
+              </div>
+            </div>
+            ${fields.map(([k, lbl]) => {
+              const isLong = k === "body" || k === "quote" || k === "a" || k === "desc";
+              return `<div class="cms-field" style="margin-bottom:7px"><label>${lbl}</label>${
+                isLong
+                  ? `<textarea class="cms-textarea" style="min-height:54px" data-ikey="${k}">${R.esc(it[k] || "")}</textarea>`
+                  : `<input class="cms-input" data-ikey="${k}" value="${R.esc(it[k] || "")}" />`
+              }${k === "image" ? `<input type="file" accept="image/*" data-iupload="${i}" style="margin-top:4px;font-size:0.72rem;width:100%" />` : ""}</div>`;
+            }).join("")}
+          </div>`).join("");
+      }
     }
 
     body.innerHTML = html;
@@ -442,6 +533,86 @@
     bind("p-bs-h", "height");
     bind("p-bs-int", "interval");
     bind("p-layout", "layout", "onchange");
+    bind("p-image", "image");
+    bind("p-caption", "caption");
+    bind("p-display", "display", "onchange");
+    bind("p-yt", "youtubeUrl");
+    bind("p-cal-url", "calendarUrl");
+    bind("p-gas-url", "gasUrl");
+    bind("p-height", "height");
+
+    const compressFile = (file, cb) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 1000;
+          let w = img.width, h = img.height;
+          if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
+          const cv = document.createElement("canvas");
+          cv.width = w; cv.height = h;
+          cv.getContext("2d").drawImage(img, 0, 0, w, h);
+          cb(cv.toDataURL("image/jpeg", 0.78));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    const imgFile = document.getElementById("p-image-file");
+    if (imgFile) {
+      imgFile.onchange = () => {
+        const f = imgFile.files?.[0];
+        if (!f) return;
+        compressFile(f, (url) => { snapshot(); sec.image = url; persist(); renderAll(); toast("已上傳並壓縮圖片"); });
+      };
+    }
+
+    const addBtn = document.getElementById("p-add-item");
+    if (addBtn) {
+      addBtn.onclick = () => {
+        snapshot();
+        const defaults = {
+          bannerSlider: { id: uid("sl"), tone: "accent", eyebrow: "NEW", title: "新橫幅標題", subtitle: "副標說明", buttonLabel: "了解更多", url: "#page:services" },
+          gallery: { id: uid("gl"), tone: "accent", image: "", caption: "新相片說明" },
+          cards: { id: uid("cd"), icon: "layers", badge: "特色", title: "新卡片", body: "說明內容", linkText: "查看", url: "#page:services" },
+          stats: { id: uid("st"), value: "100+", label: "新指標", desc: "補充" },
+          steps: { id: uid("sp"), num: String(sec.items.length + 1).padStart(2, "0"), title: "新步驟", desc: "步驟說明" },
+          testimonials: { id: uid("tm"), quote: "客戶回饋內容", author: "姓名", role: "單位" },
+          faq: { id: uid("fq"), q: "新問題", a: "回答內容" },
+          downloads: { id: uid("dl"), badge: "PDF", title: "新檔案", desc: "檔案說明", url: "https://" },
+          timeline: { id: uid("tl"), time: "12:00", badge: "活動", title: "新行程", desc: "說明" },
+          quickNav: { id: uid("qn"), label: "新連結", sub: "說明", url: "#page:home" },
+          buttons: { id: uid("btn"), label: "新按鈕", url: "#page:contact", style: "primary" }
+        };
+        sec.items.push(defaults[sec.type] || { id: uid("it"), title: "新項目" });
+        persist(); renderAll();
+      };
+    }
+
+    body.querySelectorAll(".cms-item-card").forEach((card) => {
+      const i = Number(card.dataset.iidx);
+      card.querySelectorAll("[data-ikey]").forEach((inp) => {
+        inp.oninput = () => { sec.items[i][inp.dataset.ikey] = inp.value; persist(); renderCanvas(); };
+      });
+      card.querySelectorAll("[data-iupload]").forEach((fi) => {
+        fi.onchange = () => {
+          const f = fi.files?.[0];
+          if (!f) return;
+          compressFile(f, (url) => { snapshot(); sec.items[i].image = url; persist(); renderAll(); toast("已上傳相片"); });
+        };
+      });
+      card.querySelectorAll("[data-iact]").forEach((btn) => {
+        btn.onclick = () => {
+          const a = btn.dataset.iact;
+          snapshot();
+          if (a === "up" && i > 0) [sec.items[i - 1], sec.items[i]] = [sec.items[i], sec.items[i - 1]];
+          else if (a === "down" && i < sec.items.length - 1) [sec.items[i + 1], sec.items[i]] = [sec.items[i], sec.items[i + 1]];
+          else if (a === "del") sec.items.splice(i, 1);
+          persist(); renderAll();
+        };
+      });
+    });
   }
 
   // Analytics Modal
