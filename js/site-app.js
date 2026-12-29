@@ -221,6 +221,15 @@
       R.replayScrollAnimations?.(document.getElementById("ent-main"));
     };
   }
+  const menuSideSel = document.getElementById("demo-menu-side");
+  if (menuSideSel) {
+    menuSideSel.value = site.theme?.menuSide === "right" ? "right" : "left";
+    menuSideSel.onchange = (e) => {
+      site.theme = { ...(site.theme || {}), menuSide: e.target.value };
+      saveSite();
+      T.applyTheme(site.theme);
+    };
+  }
 
   function updateScrollBar() {
     const bar = document.getElementById("ent-scroll-bar");

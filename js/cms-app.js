@@ -314,6 +314,13 @@
         <label style="display:flex;align-items:center;gap:6px;margin:0"><input id="t-progress" type="checkbox"${site.theme?.scrollProgress !== false ? " checked" : ""} /> 前台頂部顯示捲動進度條</label>
       </div>
       <div class="cms-field">
+        <label>漢堡選單與側欄位置</label>
+        <select id="t-menu-side" class="cms-select">
+          <option value="left"${(site.theme?.menuSide || "left") === "left" ? " selected" : ""}>左側（預設）</option>
+          <option value="right"${site.theme?.menuSide === "right" ? " selected" : ""}>右側</option>
+        </select>
+      </div>
+      <div class="cms-field">
         <label>頂部公告文字</label>
         <input type="text" id="t-notice" class="cms-input" value="${R.esc(site.notice?.text || "")}" />
       </div>
@@ -343,6 +350,7 @@
     document.getElementById("t-motion-speed").onchange = (e) => { site.theme.motionSpeed = e.target.value; persist(); T.applyTheme(site.theme); };
     document.getElementById("t-stagger").onchange = (e) => { site.theme.motionStagger = e.target.checked; persist(); T.applyTheme(site.theme); };
     document.getElementById("t-progress").onchange = (e) => { site.theme.scrollProgress = e.target.checked; persist(); };
+    document.getElementById("t-menu-side").onchange = (e) => { site.theme.menuSide = e.target.value; persist(); T.applyTheme(site.theme); toast(e.target.value === "right" ? "已切換漢堡選單至右側" : "已切換漢堡選單至左側"); };
     document.getElementById("t-notice").oninput = (e) => { site.notice = { enabled: Boolean(e.target.value.trim()), text: e.target.value }; persist(); };
   }
 

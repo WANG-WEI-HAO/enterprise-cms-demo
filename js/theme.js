@@ -171,6 +171,7 @@
     const speed = speedMap[theme?.motionSpeed] || speedMap.normal;
     document.documentElement.dataset.motion = motion;
     document.documentElement.dataset.stagger = theme?.motionStagger === false ? "0" : "1";
+    document.documentElement.dataset.menuSide = theme?.menuSide === "right" ? "right" : "left";
     root.setProperty("--motion-dur", speed);
   }
 

@@ -1303,3 +1303,33 @@ html[data-stagger="0"] [data-reveal] {
   .ent-dl-row { flex-direction: column; align-items: flex-start; }
 }
 
+
+/* ---------- Configurable Hamburger Menu & Drawer Side (Left / Right) ---------- */
+.ent-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+html[data-menu-side="right"] .ent-header-left {
+  flex: 1;
+  justify-content: space-between;
+}
+html[data-menu-side="right"] .ent-menu-btn {
+  order: 2;
+}
+html[data-menu-side="right"] .ent-brand {
+  order: 1;
+}
+html[data-menu-side="right"] .ent-drawer {
+  left: auto;
+  right: 0;
+  transform: translateX(100%);
+}
+html[data-menu-side="right"] .ent-drawer.is-open {
+  transform: translateX(0);
+}
+@media (max-width: 960px) {
+  .ent-header-actions { display: none; }
+  .ent-header-left { flex: 1; }
+}
