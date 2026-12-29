@@ -172,6 +172,9 @@
     document.documentElement.dataset.motion = motion;
     document.documentElement.dataset.stagger = theme?.motionStagger === false ? "0" : "1";
     document.documentElement.dataset.menuSide = theme?.menuSide === "right" ? "right" : "left";
+    const mStyle = ["classic", "outlined", "pill", "dark", "glass"].includes(theme?.menuStyle) ? theme.menuStyle : "classic";
+    document.documentElement.dataset.menuStyle = mStyle;
+    document.documentElement.dataset.menuDesktop = theme?.menuShowDesktop === false ? "0" : "1";
     root.setProperty("--motion-dur", speed);
   }
 

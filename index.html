@@ -30,7 +30,13 @@
     <header class="ent-header">
       <div class="ent-header-inner">
         <div class="ent-header-left">
-          <button type="button" id="ent-menu-btn" class="ent-menu-btn" aria-label="開啟選單">☰</button>
+          <button type="button" id="ent-menu-btn" class="ent-menu-btn" aria-label="開啟選單" aria-expanded="false" aria-controls="ent-drawer">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
           <a href="#page:home" class="ent-brand">
             <span id="ent-brand-mark" class="ent-brand-mark">晨</span>
             <span class="ent-brand-text">
@@ -49,14 +55,18 @@
     </header>
 
     <div id="ent-drawer-backdrop" class="ent-drawer-backdrop"></div>
-    <aside id="ent-drawer" class="ent-drawer" aria-label="手機導覽選單" aria-hidden="true">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-        <strong>網站選單</strong>
-        <button type="button" id="ent-drawer-close" class="ent-btn ent-btn-outline ent-btn-sm">關閉</button>
+    <aside id="ent-drawer" class="ent-drawer" aria-label="側邊導覽選單" aria-hidden="true">
+      <div class="ent-drawer-head">
+        <div class="ent-drawer-brand">
+          <span id="ent-drawer-mark" class="ent-brand-mark" style="width:32px;height:32px;font-size:0.9rem">晨</span>
+          <span id="ent-drawer-name">晨曜數位顧問</span>
+        </div>
+        <button type="button" id="ent-drawer-close" class="ent-drawer-close" aria-label="關閉選單">×</button>
       </div>
-      <div id="ent-drawer-nav" style="display:flex;flex-direction:column;gap:4px"></div>
-      <hr class="ent-divider" style="margin:12px 0" />
-      <a href="cms.html" class="ent-btn ent-btn-primary ent-btn-sm">進入 CMS 後台試用 ↗</a>
+      <nav id="ent-drawer-nav" class="ent-drawer-nav" aria-label="頁面選單"></nav>
+      <div class="ent-drawer-foot">
+        <a href="cms.html" class="ent-btn ent-btn-primary ent-btn-sm" style="width:100%">進入 CMS 後台試用 ↗</a>
+      </div>
     </aside>
 
     <main id="ent-main"></main>
@@ -129,6 +139,16 @@
         <select id="demo-menu-side" style="flex:1;padding:5px 8px;border:1px solid var(--border);border-radius:6px;background:#fff">
           <option value="left">左側（預設）</option>
           <option value="right">右側</option>
+        </select>
+      </div>
+      <div class="demo-custom-row">
+        <label for="demo-menu-style" style="flex-shrink:0">選單風格</label>
+        <select id="demo-menu-style" style="flex:1;padding:5px 8px;border:1px solid var(--border);border-radius:6px;background:#fff">
+          <option value="classic">簡潔無框（SVG）</option>
+          <option value="outlined">現代外框</option>
+          <option value="pill">柔和膠囊</option>
+          <option value="dark">深色質感</option>
+          <option value="glass">毛玻璃極簡</option>
         </select>
       </div>
       <a href="cms.html" class="ent-btn ent-btn-primary ent-btn-sm" style="width:100%;margin-top:4px">進 CMS 編輯內容與配色 →</a>

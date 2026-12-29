@@ -1,5 +1,5 @@
 // Service Worker for Enterprise CMS Demo (works cleanly under GitHub Pages subpath)
-const VERSION = "v1.0.1";
+const VERSION = "v1.0.2";
 const CACHE_NAME = `ent-cms-demo-${VERSION}`;
 
 const PRECACHE = [

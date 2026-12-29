@@ -1333,3 +1333,87 @@ html[data-menu-side="right"] .ent-drawer.is-open {
   .ent-header-actions { display: none; }
   .ent-header-left { flex: 1; }
 }
+
+/* ---------- Unified & Multi-Style Hamburger Button & Drawer (5 Presets) ---------- */
+.ent-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+.ent-menu-btn:hover { background: #f1f3f4; color: var(--t-accent); }
+
+@media (min-width: 961px) {
+  html[data-menu-desktop="0"] .ent-menu-btn { display: none; }
+}
+
+.ent-drawer {
+  padding: 0 0 env(safe-area-inset-bottom, 0px);
+  width: min(300px, 84vw);
+  border-right: 1px solid var(--border);
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.16);
+}
+html[data-menu-side="right"] .ent-drawer {
+  border-right: none;
+  border-left: 1px solid var(--border);
+  box-shadow: -4px 0 24px rgba(0, 0, 0, 0.16);
+}
+.ent-drawer-head {
+  height: 60px;
+  padding: 0 14px 0 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.ent-drawer-brand { display: flex; align-items: center; gap: 10px; min-width: 0; font-weight: 600; font-size: 0.94rem; }
+.ent-drawer-brand span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ent-drawer-close {
+  width: 36px; height: 36px; border: none; border-radius: 6px; background: transparent;
+  color: var(--ink-muted); font-size: 1.5rem; line-height: 1; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.ent-drawer-close:hover { background: #f1f3f4; color: var(--ink); }
+.ent-drawer-nav { flex: 1; overflow-y: auto; padding: 10px 0; display: flex; flex-direction: column; }
+.ent-drawer-nav .ent-nav-link { border-radius: 0; padding: 12px 20px; font-size: 0.96rem; }
+.ent-drawer-foot { padding: 14px 18px; border-top: 1px solid var(--border); flex-shrink: 0; }
+
+/* Style 2: Outlined (現代外框) */
+html[data-menu-style="outlined"] .ent-menu-btn { border-color: var(--border-strong); border-radius: 10px; background: #fff; }
+html[data-menu-style="outlined"] .ent-drawer-nav { padding: 12px; gap: 6px; }
+html[data-menu-style="outlined"] .ent-drawer-nav .ent-nav-link { border-radius: 10px; border: 1px solid var(--border); }
+html[data-menu-style="outlined"] .ent-drawer-nav .ent-nav-link.active { border-color: var(--t-accent); }
+
+/* Style 3: Pill (柔和膠囊) */
+html[data-menu-style="pill"] .ent-menu-btn { border-radius: 999px; background: var(--t-accent-soft); color: var(--t-accent); }
+html[data-menu-style="pill"] .ent-drawer-nav { padding: 12px 14px; gap: 6px; }
+html[data-menu-style="pill"] .ent-drawer-nav .ent-nav-link { border-radius: 999px; padding: 11px 18px; }
+html[data-menu-style="pill"] .ent-drawer-nav .ent-nav-link.active { background: var(--t-accent); color: #fff; }
+
+/* Style 4: Dark (深色商務) */
+html[data-menu-style="dark"] .ent-menu-btn { border-radius: 8px; background: var(--t-dark); color: #fff; }
+html[data-menu-style="dark"] .ent-drawer { background: var(--t-dark); color: #fff; border-color: rgba(255,255,255,0.12); }
+html[data-menu-style="dark"] .ent-drawer-head,
+html[data-menu-style="dark"] .ent-drawer-foot { border-color: rgba(255,255,255,0.12); }
+html[data-menu-style="dark"] .ent-drawer-close { color: rgba(255,255,255,0.75); }
+html[data-menu-style="dark"] .ent-drawer-close:hover { background: rgba(255,255,255,0.12); color: #fff; }
+html[data-menu-style="dark"] .ent-drawer-nav .ent-nav-link { color: rgba(255,255,255,0.82); }
+html[data-menu-style="dark"] .ent-drawer-nav .ent-nav-link:hover { background: rgba(255,255,255,0.08); color: #fff; }
+html[data-menu-style="dark"] .ent-drawer-nav .ent-nav-link.active { background: var(--t-accent); color: #fff; }
+
+/* Style 5: Glass (毛玻璃極簡) */
+html[data-menu-style="glass"] .ent-menu-btn { border-radius: 12px; background: rgba(255,255,255,0.65); border-color: rgba(255,255,255,0.8); backdrop-filter: blur(8px); box-shadow: var(--shadow-sm); }
+html[data-menu-style="glass"] .ent-drawer { background: rgba(255,255,255,0.82); backdrop-filter: blur(18px); border-color: rgba(255,255,255,0.6); }
+html[data-menu-style="glass"] .ent-drawer-nav { padding: 12px; gap: 4px; }
+html[data-menu-style="glass"] .ent-drawer-nav .ent-nav-link { border-radius: 10px; }
+html[data-menu-style="glass"] .ent-drawer-nav .ent-nav-link.active { background: color-mix(in srgb, var(--t-accent) 14%, transparent); color: var(--t-accent); }

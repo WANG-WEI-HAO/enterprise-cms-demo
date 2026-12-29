@@ -42,7 +42,12 @@
     // Brand
     document.getElementById("ent-brand-name").textContent = site.siteName;
     document.getElementById("ent-brand-tag").textContent = site.brandTag || "ENTERPRISE";
-    document.getElementById("ent-brand-mark").textContent = (site.siteName || "L").slice(0, 1);
+    const mark = (site.siteName || "L").slice(0, 1);
+    document.getElementById("ent-brand-mark").textContent = mark;
+    const dm = document.getElementById("ent-drawer-mark");
+    const dn = document.getElementById("ent-drawer-name");
+    if (dm) dm.textContent = mark;
+    if (dn) dn.textContent = site.siteName;
 
     // Nav (with desktop overflow "⋯ 更多" menu)
     const navPages = site.pages.filter((p) => p.showInNav !== false);
@@ -226,6 +231,15 @@
     menuSideSel.value = site.theme?.menuSide === "right" ? "right" : "left";
     menuSideSel.onchange = (e) => {
       site.theme = { ...(site.theme || {}), menuSide: e.target.value };
+      saveSite();
+      T.applyTheme(site.theme);
+    };
+  }
+  const menuStyleSel = document.getElementById("demo-menu-style");
+  if (menuStyleSel) {
+    menuStyleSel.value = site.theme?.menuStyle || "classic";
+    menuStyleSel.onchange = (e) => {
+      site.theme = { ...(site.theme || {}), menuStyle: e.target.value };
       saveSite();
       T.applyTheme(site.theme);
     };

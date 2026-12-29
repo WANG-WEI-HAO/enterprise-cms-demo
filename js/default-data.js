@@ -13,7 +13,9 @@ window.ENT_DEFAULT_SITE = {
     motionSpeed: "normal",
     motionStagger: true,
     scrollProgress: true,
-    menuSide: "left"
+    menuSide: "left",
+    menuStyle: "classic",
+    menuShowDesktop: true
   },
   notice: {
     enabled: true,

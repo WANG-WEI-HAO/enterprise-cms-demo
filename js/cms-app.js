@@ -321,6 +321,19 @@
         </select>
       </div>
       <div class="cms-field">
+        <label>漢堡選單與側欄風格</label>
+        <select id="t-menu-style" class="cms-select">
+          <option value="classic"${(site.theme?.menuStyle || "classic") === "classic" ? " selected" : ""}>簡潔無框（經典 SVG・預設）</option>
+          <option value="outlined"${site.theme?.menuStyle === "outlined" ? " selected" : ""}>現代外框（卡片清單）</option>
+          <option value="pill"${site.theme?.menuStyle === "pill" ? " selected" : ""}>柔和膠囊（主色圓潤）</option>
+          <option value="dark"${site.theme?.menuStyle === "dark" ? " selected" : ""}>深色質感（商務對比）</option>
+          <option value="glass"${site.theme?.menuStyle === "glass" ? " selected" : ""}>毛玻璃極簡（半透明模糊）</option>
+        </select>
+      </div>
+      <div class="cms-field" style="font-size:0.8rem">
+        <label style="display:flex;align-items:center;gap:6px;margin:0"><input id="t-menu-desktop" type="checkbox"${site.theme?.menuShowDesktop !== false ? " checked" : ""} /> 桌機版也顯示漢堡選單</label>
+      </div>
+      <div class="cms-field">
         <label>頂部公告文字</label>
         <input type="text" id="t-notice" class="cms-input" value="${R.esc(site.notice?.text || "")}" />
       </div>
@@ -351,6 +364,8 @@
     document.getElementById("t-stagger").onchange = (e) => { site.theme.motionStagger = e.target.checked; persist(); T.applyTheme(site.theme); };
     document.getElementById("t-progress").onchange = (e) => { site.theme.scrollProgress = e.target.checked; persist(); };
     document.getElementById("t-menu-side").onchange = (e) => { site.theme.menuSide = e.target.value; persist(); T.applyTheme(site.theme); toast(e.target.value === "right" ? "已切換漢堡選單至右側" : "已切換漢堡選單至左側"); };
+    document.getElementById("t-menu-style").onchange = (e) => { site.theme.menuStyle = e.target.value; persist(); T.applyTheme(site.theme); toast("已更新漢堡選單與側欄風格"); };
+    document.getElementById("t-menu-desktop").onchange = (e) => { site.theme.menuShowDesktop = e.target.checked; persist(); T.applyTheme(site.theme); };
     document.getElementById("t-notice").oninput = (e) => { site.notice = { enabled: Boolean(e.target.value.trim()), text: e.target.value }; persist(); };
   }
 
