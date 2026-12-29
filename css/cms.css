@@ -6,6 +6,7 @@ body.cms-body {
   font-family: var(--font-body);
   overflow: hidden;
   height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
 }
@@ -585,9 +586,17 @@ body.cms-body {
   .cms-btn { height: 32px; padding: 0 9px; font-size: 0.78rem; }
 
   .cms-workspace { position: relative; }
-  .cms-mobile-bar { display: grid; }
-  .cms-canvas-scroll { padding: 10px 8px; }
+  .cms-mobile-bar {
+    display: grid;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.08);
+  }
+  .cms-canvas-scroll { padding: 10px 8px calc(76px + env(safe-area-inset-bottom, 0px)); }
   .cms-sidebar { width: 100%; border-left: none; }
+  .cms-side-body { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
   .cms-tabs { display: none; }
 
   body.cms-mob-canvas .cms-sidebar { display: none; }
